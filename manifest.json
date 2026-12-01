@@ -1,0 +1,17 @@
+{
+  "short_name": "PCCC AI Consultant",
+  "name": "PCCC AI Smart Consultant - Tra Cứu & Đánh Giá PCCC",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1024 1024%22><rect width=%221024%22 height=%221024%22 rx=%22200%22 fill=%22%2300d4aa%22/><text x=%22512%22 y=%22640%22 font-size=%22600%22 text-anchor=%22middle%22 fill=%22white%22>🔥</text></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f0f23",
+  "theme_color": "#00d4aa",
+  "orientation": "portrait"
+}

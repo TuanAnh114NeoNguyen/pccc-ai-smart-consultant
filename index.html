@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PCCC AI Consultant">
+  <meta name="theme-color" content="#0f0f23">
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1024 1024%22><rect width=%221024%22 height=%221024%22 rx=%22200%22 fill=%22%2300d4aa%22/><text x=%22512%22 y=%22640%22 font-size=%22600%22 text-anchor=%22middle%22 fill=%22white%22>🔥</text></svg>">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <title>PCCC AI Smart Consultant - Tra Cứu & Đánh Giá Tiêu Chuẩn PCCC</title>
+
+  <style>
+    :root {
+      --bg: #0f0f23;
+      --bg-secondary: #1a1a3e;
+      --card: rgba(22, 33, 62, 0.85);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #00d4aa;
+      --accent-hover: #00f5c4;
+      --danger: #ff4757;
+      --warning: #ffa502;
+      --success: #2ed573;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f0f23 70%);
+      z-index: -1;
+    }
+
+    .glass-card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+
+    .glass-input {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .glass-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(0, 212, 170, 0.25);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  </style>
+</head>
+<body class="pb-12">
+  <div class="bg-gradient"></div>
+
+  <!-- iOS Top Bar Spacing -->
+  <div class="h-4 w-full"></div>
+
+  <div class="max-w-md mx-auto px-4">
+    <!-- Header -->
+    <header class="flex items-center justify-between py-3 mb-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-teal-500/30">
+          <i data-lucide="shield-check" class="w-6 h-6 text-slate-950"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">PCCC AI Smart Consultant</h1>
+          <p class="text-xs text-[var(--text-muted)]">Tư vấn thông minh theo quy định pháp luật về PCCC</p>
+        </div>
+      </div>
+      <button onclick="togglePWAInfo()" class="p-2 rounded-full glass-card text-[var(--text-muted)] hover:text-white" title="Cài đặt PWA">
+        <i data-lucide="smartphone" class="w-5 h-5"></i>
+      </button>
+    </header>
+
+    <!-- PWA Install Tip Modal/Banner -->
+    <div id="pwaBanner" class="hidden mb-4 p-4 rounded-2xl glass-card border-teal-500/30 bg-teal-950/30 text-xs space-y-2">
+      <div class="flex justify-between items-center font-bold text-teal-400">
+        <span>Cài đặt lên màn hình iPhone</span>
+        <button onclick="togglePWAInfo()"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-slate-300">Để sử dụng như App native không qua App Store:</p>
+      <ol class="list-decimal pl-4 space-y-1 text-slate-400">
+        <li>Mở trang này bằng <strong>Safari</strong> trên iPhone</li>
+        <li>Bấm nút <strong>Chia sẻ (Share)</strong> <i data-lucide="share" class="inline w-3 h-3"></i> ở dưới màn hình</li>
+        <li>Chọn <strong>"Thêm vào Màn hình chính" (Add to Home Screen)</strong></li>
+      </ol>
+    </div>
+
+    <!-- Tab Buttons -->
+    <div class="flex bg-slate-900/80 p-1 rounded-xl mb-4 border border-white/5">
+      <button id="btnTabCheck" onclick="switchTab('check')" class="flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all bg-[var(--accent)] text-slate-950 shadow">
+        Đánh Giá & Chỉ Thị PCCC
+      </button>
+      <button id="btnTabSearch" onclick="switchTab('search')" class="flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all text-[var(--text-muted)]">
+        Tra cứu QCVN/TCVN
+      </button>
+    </div>
+
+    <!-- TAB 1: CHECKER FORM & AUTO DIRECTIVES -->
+    <main id="tabCheck" class="space-y-4">
+      <form id="pcccForm" onsubmit="evaluateProject(event)" class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--accent)] mb-1 flex items-center gap-1.5">
+          <i data-lucide="building-2" class="w-4 h-4"></i> Thông tin Thông Số Dự Án
+        </h2>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Tên công trình / Dự án</label>
+          <input type="text" id="pName" placeholder="Ví dụ: Tòa nhà Khách sạn & Văn phòng An Bình" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Loại hình công trình</label>
+          <select id="pType" class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+            <option value="chung_cu">Chung cư / Nhà ở nhiều hộ</option>
+            <option value="van_phong">Văn phòng / Trụ sở làm việc</option>
+            <option value="karaoke">Karaoke / Vũ trường / Bar / Quán Cà phê âm nhạc</option>
+            <option value="nha_xuong">Nhà xưởng / Kho hàng / Cơ sở sản xuất</option>
+            <option value="truong_hoc">Trường học / Mầm non / Cơ sở giáo dục</option>
+            <option value="benh_vien">Bệnh viện / Phòng khám / Khách sạn / N nghỉ</option>
+            <option value="garage">Gara ô tô / Bãi đỗ xe trong nhà</option>
+            <option value="thuong_mai">Trung tâm thương mại / Chợ / Siêu thị</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Chiều cao PCCC (m)</label>
+            <input type="number" id="pHeight" step="0.1" value="18" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+            <span class="text-[10px] text-slate-400">Tính từ vỉa hè đến mép dưới cửa sổ tầng trên cùng</span>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Diện tích 1 sàn (m²)</label>
+            <input type="number" id="pArea" value="350" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Số tầng nổi</label>
+            <input type="number" id="pFloors" value="6" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Số tầng hầm</label>
+            <input type="number" id="pBasements" value="1" required class="w-full glass-input rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 mt-3 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-500 font-bold text-slate-950 text-sm shadow-lg shadow-teal-500/25 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+          <i data-lucide="cpu" class="w-4 h-4"></i> TỰ ĐỘNG ĐÁNH GIÁ & ĐƯA CHỈ THỊ PCCC
+        </button>
+      </form>
+
+      <!-- RESULTS DISPLAY -->
+      <div id="resultBox" class="hidden glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2">
+          <h3 class="font-bold text-sm flex items-center gap-1.5 text-teal-300">
+            <i data-lucide="file-text" class="w-4 h-4"></i> CHỈ THỊ TRANG BỊ PCCC BẮT BUỘC
+          </h3>
+          <button onclick="exportJSON()" class="text-xs text-teal-400 hover:underline flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Tệp (.JSON)
+          </button>
+        </div>
+
+        <div id="projectSummaryHeader" class="text-xs text-slate-300 bg-slate-900/60 p-2.5 rounded-xl border border-white/5 space-y-1">
+          <!-- Dynamic Project Specs Summary -->
+        </div>
+
+        <div id="directivesList" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+          <!-- Rendered Directives with Legal Clauses -->
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: SEARCH QCVN / TCVN -->
+    <main id="tabSearch" class="hidden space-y-3">
+      <!-- Search State: Global -->
+      <div id="searchGlobalView" class="space-y-3">
+        <div class="relative">
+          <input type="text" id="searchKw" onkeyup="doSearch()" oninput="doSearch()" placeholder="Tìm QCVN/TCVN (vd: 06, 3890, Báo cháy...)" class="w-full glass-input rounded-xl pl-9 pr-8 py-2.5 text-sm">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+          <button onclick="clearSearch()" id="btnClearSearch" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-white">
+            <i data-lucide="circle-x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="searchCount" class="text-[11px] text-slate-400 px-1"></div>
+        <div id="searchResults" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1">
+          <!-- Rendered standard items -->
+        </div>
+      </div>
+
+      <!-- Search State: Inside Document -->
+      <div id="searchDocView" class="hidden space-y-3 animate-fade-in-up">
+        <div class="flex items-center gap-2 mb-1">
+          <button onclick="exitDocView()" class="p-2 rounded-lg bg-slate-800 text-teal-400">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="flex-1 min-w-0">
+            <h4 id="docTitle" class="font-bold text-xs text-teal-300 truncate">QCVN 06:2022/BXD</h4>
+            <p class="text-[10px] text-slate-400 truncate">Đang tra cứu chi tiết điều khoản</p>
+          </div>
+        </div>
+
+        <div class="relative">
+          <input type="text" id="innerSearchKw" onkeyup="doInnerSearch()" placeholder="Tìm điều khoản bên trong văn bản này..." class="w-full glass-input rounded-xl pl-9 pr-8 py-2.5 text-sm border-teal-500/30">
+          <i data-lucide="filter" class="w-4 h-4 text-teal-400 absolute left-3 top-3"></i>
+        </div>
+
+        <div id="innerSearchResults" class="space-y-3 max-h-[550px] overflow-y-auto pr-1">
+          <!-- Clauses will be rendered here -->
+        </div>
+      </div>
+    </main>
+
+    <script>
+    // --- 2-LAYER SEARCH: Document View Navigation ---
+
+    function enterDocView(doc) {
+      selectedDoc = doc;
+      document.getElementById('searchGlobalView').classList.add('hidden');
+      document.getElementById('searchDocView').classList.remove('hidden');
+
+      // Update document title and info
+      document.getElementById('docTitle').textContent = `${doc.code}: ${doc.title}`;
+
+      // Render inner search results initially (empty - user types to search)
+      const innerContainer = document.getElementById('innerSearchResults');
+      innerContainer.innerHTML = `
+        <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
+          <i data-lucide="filter" class="w-8 h-8 text-slate-500 mx-auto"></i>
+          <p class="text-xs text-slate-400">Nhập từ khóa để tìm các điều khoản chứa từ này bên trong ${doc.code}</p>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function exitDocView() {
+      selectedDoc = null;
+      document.getElementById('searchDocView').classList.add('hidden');
+      document.getElementById('searchGlobalView').classList.remove('hidden');
+      document.getElementById('searchKw').value = '';
+      doSearch();
+    }
+
+    function doInnerSearch() {
+      if (!selectedDoc) return;
+
+      const rawKw = document.getElementById('innerSearchKw').value;
+      const kw = removeVietnameseTones(rawKw.trim());
+      const container = document.getElementById('innerSearchResults');
+
+      container.innerHTML = '';
+
+      if (!kw) {
+        container.innerHTML = `
+          <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
+            <i data-lucide="filter" class="w-8 h-8 text-slate-500 mx-auto"></i>
+            <p class="text-xs text-slate-400">Nhập từ khóa để tìm các điều khoản chứa từ này bên trong ${selectedDoc.code}</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const matchingClauses = selectedDoc.clauses.filter(clause => {
+        const text = removeVietnameseTones(clause.text || '');
+        const title = removeVietnameseTones(clause.title || '');
+        return text.includes(kw) || title.includes(kw);
+      });
+
+      if (matchingClauses.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
+            <i data-lucide="search-x" class="w-8 h-8 text-slate-500 mx-auto"></i>
+            <p class="text-xs text-slate-400">Không tìm thấy điều khoản nào chứa từ khóa <strong>"${rawKw}"</strong></p>
+            <p class="text-[10px] text-slate-500">Trong tài liệu ${selectedDoc.code}</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      matchingClauses.forEach(clause => {
+        const card = document.createElement('div');
+        card.className = "glass-card p-3.5 rounded-2xl space-y-1 border border-white/10 hover:border-teal-500/40 transition-all";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h5 class="font-bold text-xs text-slate-100">
+                <i data-lucide="file-text" class="w-3 h-3 text-teal-400 shrink-0 mt-0.5"></i>
+                ${clause.id}: ${clause.title || clause.id}
+              </h5>
+              <p class="text-[10px] text-slate-300 leading-relaxed">${clause.text}</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+    </script>
+  </div>
+
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    function togglePWAInfo() {
+      document.getElementById('pwaBanner').classList.toggle('hidden');
+    }
+
+    let selectedDoc = null;
+
+    function switchTab(tab) {
+      const isCheck = tab === 'check';
+      document.getElementById('tabCheck').classList.toggle('hidden', !isCheck);
+      document.getElementById('tabSearch').classList.toggle('hidden', isCheck);
+
+      document.getElementById('btnTabCheck').className = isCheck
+        ? 'flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all bg-[var(--accent)] text-slate-950 shadow'
+        : 'flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all text-[var(--text-muted)]';
+
+      document.getElementById('btnTabSearch').className = !isCheck
+        ? 'flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all bg-[var(--accent)] text-slate-950 shadow'
+        : 'flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all text-[var(--text-muted)]';
+
+      if(!isCheck) {
+        if (!selectedDoc) {
+          exitDocView();
+          doSearch();
+        }
+      }
+    }
+
+    // Helper to strip Vietnamese accents for smooth searching
+    function removeVietnameseTones(str) {
+      if (!str) return '';
+      str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a");
+      str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e");
+      str = str.replace(/ì|í|ị|ỉ|ĩ/g, "i");
+      str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, "o");
+      str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u");
+      str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y");
+      str = str.replace(/đ/g, "d");
+      str = str.replace(/À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ/g, "A");
+      str = str.replace(/È|É|Ẹ|Ả|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ/g, "E");
+      str = str.replace(/Ì|Í|Ị|Ỉ|Ĩ/g, "I");
+      str = str.replace(/Ò|Ó|Ọ|Ỏ|Õ|Ô|Ồ|Ố|Ộ|Ổ|Ỗ|Ơ|Ờ|Ớ|Ợ|Ở|Ỡ/g, "O");
+      str = str.replace(/Ù|Ú|Ụ|Ủ|Ũ|Ư|Ừ|Ứ|Ự|Ử|Ữ/g, "U");
+      str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
+      str = str.replace(/Đ/g, "D");
+      return str.toLowerCase();
+    }
+
+    // --- AUTOMATIC EVALUATION LOGIC FOR PCCC DIRECTIVES ---
+    function generateDirectives(p) {
+      const totalArea = p.area * p.floors;
+      const directives = [];
+
+      // 1. Hệ thống Báo cháy tự động
+      const reqAlarm = p.floors >= 5 || p.height >= 15 || p.type === 'karaoke' || p.type === 'garage' || totalArea >= 500 || p.type === 'benh_vien' || p.type === 'thuong_mai';
+      directives.push({
+        name: "Hệ thống Báo cháy tự động",
+        status: reqAlarm ? "BẮT BUỘC TRANG BỊ" : "KHÔNG BẮT BUỘC (Khuyến khích trang bị)",
+        required: reqAlarm,
+        detail: reqAlarm
+          ? "Trang bị hệ thống báo cháy tự động địa chỉ hoặc báo cháy thường trên toàn bộ diện tích công trình."
+          : "Công trình quy mô nhỏ không thuộc diện bắt buộc theo quy định, tuy nhiên khuyến khích lắp đặt đầu báo độc lập.",
+        legalNote: "Căn cứ TCVN 3890:2023 - Bảng 1 (Mục 5.1 & Mục 5.2) quy định về trang bị hệ thống báo cháy tự động."
+      });
+
+      // 2. Hệ thống Chữa cháy tự động (Sprinkler)
+      const reqSprinkler = p.height > 25 || (p.type === 'karaoke' && (p.floors >= 3 || p.basements > 0)) || (p.type === 'nha_xuong' && totalArea >= 1000) || (p.type === 'thuong_mai' && totalArea >= 500) || p.basements > 0 || (p.type === 'chung_cu' && p.height > 28);
+      directives.push({
+        name: "Hệ thống Chữa cháy tự động (Sprinkler)",
+        status: reqSprinkler ? "BẮT BUỘC TRANG BỊ" : "KHÔNG BẮT BUỘC",
+        required: reqSprinkler,
+        detail: reqSprinkler
+          ? "Trang bị hệ thống chữa cháy tự động Sprinkler theo vòi phun quay xuống/lên bảo vệ toàn bộ không gian sàn và tầng hầm."
+          : "Chưa thuộc diện bắt buộc trang bị Sprinkler tự động toàn bộ theo quy mô hiện tại.",
+        legalNote: "Căn cứ TCVN 3890:2023 - Bảng 2 (Mục 6.1, 6.2) & TCVN 7336:2021 (Hệ thống Sprinkler tự động)."
+      });
+
+      // 3. Hệ thống Hút khói & Tăng áp cầu thang
+      const reqSmoke = p.basements > 0 || p.height >= 28 || p.type === 'karaoke' || (p.type === 'nha_xuong' && p.area > 1000);
+      directives.push({
+        name: "Hệ thống Hút khói sự cố & Tăng áp buồng thang",
+        status: reqSmoke ? "BẮT BUỘC TRANG BỊ" : "KHÔNG BẮT BUỘC",
+        required: reqSmoke,
+        detail: reqSmoke
+          ? "Bố trí quạt hút khói sự cố hành lang/tầng hầm và quạt tăng áp áp suất dương cho buồng thang bộ thoát nạn N2/N3."
+          : "Công trình thấp tầng (<28m), không tầng hầm không bắt buộc thiết kế hệ thống hút khói cưỡng bức.",
+        legalNote: "Căn cứ QCVN 06:2022/BXD - Phụ lục D (Mục D.1, D.2, D.6) & TCVN 5687:2024 (Thông gió & Hút khói)."
+      });
+
+      // 4. Lối thoát nạn độc lập
+      const reqTwoExits = p.height > 15 || p.floors >= 2 || p.area > 300 || p.type === 'karaoke';
+      directives.push({
+        name: "Yêu cầu Lối thoát nạn",
+        status: reqTwoExits ? "YÊU CẦU TỐI THIỂU 2 LỐI THOÁT NẠN ĐỘC LẬP" : "YÊU CẦU TỐI THIỂU 1 LỐI THOÁT NẠN",
+        required: true,
+        detail: reqTwoExits
+          ? "Phải thiết kế ít nhất 2 cầu thang thoát nạn độc lập (hoặc 1 thang bộ thoát nạn kín + 1 thang chữa cháy/lối thoát thứ 2 đạt chuẩn)."
+          : "Chiều cao <15m và diện tích nhỏ cho phép bố trí 1 lối thoát nạn chính kết hợp lối ra khẩn cấp (ban công/lô gia).",
+        legalNote: "Căn cứ QCVN 06:2022/BXD - Mục 3.2.1, Mục 3.2.5 & Bảng 2 (Khoảng cách thoát nạn)."
+      });
+
+      // 5. Hệ thống Họng nước chữa cháy trong nhà (Hộp PCCC vách tường)
+      const reqStandpipe = p.height >= 15 || p.floors >= 5 || totalArea >= 1000 || p.type === 'karaoke' || p.type === 'thuong_mai';
+      directives.push({
+        name: "Hệ thống Họng nước chữa cháy trong nhà",
+        status: reqStandpipe ? "BẮT BUỘC TRANG BỊ" : "KHÔNG BẮT BUỘC",
+        required: reqStandpipe,
+        detail: reqStandpipe
+          ? "Lắp đặt các tủ họng nước chữa cháy vách tường (gồm cuộn vòi DN50/DN65, lăng chữa cháy, van điều khiển) bán kính bảo vệ ≤25m."
+          : "Công trình quy mô nhỏ có thể sử dụng bình chữa cháy xách tay làm phương tiện chữa cháy ban đầu.",
+        legalNote: "Căn cứ TCVN 3890:2023 - Bảng 3 & QCVN 06:2022/BXD - Mục 5.1."
+      });
+
+      // 6. Bể nước & Trạm bơm chữa cháy
+      const reqPump = reqSprinkler || reqStandpipe;
+      directives.push({
+        name: "Trạm bơm & Bể nước chữa cháy dự trữ",
+        status: reqPump ? "BẮT BUỘC THIẾT KẾ & TÍNH TOÁN DUNG TÍCH" : "KHÔNG BẮT BUỘC",
+        required: reqPump,
+        detail: reqPump
+          ? "Bố trí bể nước chữa cháy dự trữ dung tích đảm bảo lượng nước chữa cháy trong 3 giờ (hoặc 1 giờ cho Sprinkler) kết hợp cụm máy bơm chữa cháy (Bơm chính + Bơm dự phòng + Bơm bù áp)."
+          : "Chưa cần bể nước chữa cháy chuyên dụng riêng biệt.",
+        legalNote: "Căn cứ QCVN 02:2020/BCA (Quy chuẩn Trạm bơm nước chữa cháy) & TCVN 3890:2023."
+      });
+
+      // 7. Đèn Exit & Chiếu sáng sự cố
+      directives.push({
+        name: "Đèn chỉ dẫn lối thoát nạn (Exit) & Đèn chiếu sáng sự cố",
+        status: "BẮT BUỘC TRANG BỊ TOÀN BỘ",
+        required: true,
+        detail: "Bố trí đèn Exit tại tất cả các cửa ra vào cầu thang thoát nạn, hành lang, ngã rẽ và đèn chiếu sáng sự cố tại các lối đi thoát nạn, phòng máy kỹ thuật.",
+        legalNote: "Căn cứ TCVN 13456:2022 (PCCC - Đèn chiếu sáng sự cố & chỉ dẫn thoát nạn) & TCVN 3890:2023 - Bảng 4."
+      });
+
+      // 8. Bình chữa cháy xách tay
+      directives.push({
+        name: "Bình chữa cháy xách tay (Bột ABC / Khí CO2)",
+        status: "BẮT BUỘC TRANG BỊ",
+        required: true,
+        detail: "Bố trí tối thiểu 1 bình/50m² sàn (tối thiểu 2 bình/tầng), khoảng cách di chuyển đến bình gần nhất không quá 20m.",
+        legalNote: "Căn cứ TCVN 3890:2023 - Mục 5.1 & TCVN 7435-1 (Bình chữa cháy xách tay)."
+      });
+
+      return directives;
+    }
+
+    // --- SEARCH DATABASE FOR QCVN / TCVN WITH DETAILED CLAUSES ---
+    const searchDB = [
+      {
+        id: "QC06",
+        code: "QCVN 06:2022/BXD",
+        title: "An toàn cháy cho nhà và công trình",
+        category: "Quy chuẩn",
+        summary: "Quy chuẩn kỹ thuật quốc gia cốt lõi về an toàn cháy cho nhà và công trình (Ban hành kèm TT 06/2022/TT-BXD).",
+        sections: [
+          "Quy định bậc chịu lửa nhà và công trình (Phụ lục H)",
+          "Khoảng cách phòng cháy chữa cháy giữa các nhà và công trình",
+          "Lối thoát nạn và đường thoát nạn (Mục 3.2)",
+          "Hệ thống bảo vệ chống khói, hút khói (Phụ lục D)"
+        ],
+        clauses: [
+          { id: "3.2.1", title: "Điều 3.2.1 - Lối thoát nạn", text: "Các lối ra là lối thoát nạn nếu chúng dẫn từ các phòng ở tầng 1 ra ngoài trực tiếp hoặc qua hành lang, sảnh, buồng thang bộ." },
+          { id: "3.2.3", title: "Điều 3.2.3 - Số lượng lối thoát nạn", text: "Số lượng lối thoát nạn từ một tầng không được ít hơn 2, ngoại trừ các trường hợp quy định cụ thể tại mục 3.2.6." },
+          { id: "3.4.1", title: "Điều 3.4.1 - Thang bộ thoát nạn", text: "Thang bộ thoát nạn phải được đặt trong buồng thang bộ (Loại L1, L2, N1, N2, N3) đảm bảo ngăn lửa và khói." },
+          { id: "D1", title: "Phụ lục D.1 - Bảo vệ chống khói", text: "Việc đẩy khói cưỡng bức (Hút khói) từ hành lang hoặc khoang đệm phải được thực hiện bằng hệ thống quạt cơ khí." },
+          { id: "H1", title: "Phụ lục H - Bậc chịu lửa", text: "Bậc chịu lửa của nhà được xác định bằng giới hạn chịu lửa của các bộ phận cấu kiện xây dựng chính (từ bậc I đến bậc V)." }
+        ]
+      },
+      {
+        id: "TC3890",
+        code: "TCVN 3890:2023",
+        title: "Trang bị phương tiện PCCC cho nhà và công trình",
+        category: "Tiêu chuẩn",
+        summary: "Tiêu chuẩn quốc gia quy định danh mục phương tiện PCCC bắt buộc trang bị cho nhà, công trình, phương tiện giao thông.",
+        sections: [
+          "Trang bị hệ thống báo cháy tự động (Bảng 1)",
+          "Trang bị hệ thống chữa cháy tự động (Bảng 2)",
+          "Trang bị hệ thống họng nước chữa cháy trong nhà (Bảng 3)",
+          "Trang bị phương tiện chiếu sáng sự cố và chỉ dẫn thoát nạn (Bảng 4)"
+        ],
+        clauses: [
+          { id: "5.1.1", title: "Điều 5.1.1 - Báo cháy tự động", text: "Các đối tượng nhà và công trình phải trang bị hệ thống báo cháy tự động được quy định chi tiết tại Bảng 1 của tiêu chuẩn này." },
+          { id: "6.1.1", title: "Điều 6.1.1 - Chữa cháy tự động", text: "Công trình có chiều cao hoặc diện tích lớn phải trang bị hệ thống chữa cháy tự động (Sprinkler, khí, bọt...) theo Bảng 2." },
+          { id: "9.1", title: "Điều 9.1 - Đèn Exit & Sự cố", text: "Đèn chỉ dẫn thoát nạn và đèn chiếu sáng sự cố phải được trang bị trên đường thoát nạn, tại các cửa thoát nạn." },
+          { id: "B1", title: "Bảng 1 - Danh mục Báo cháy", text: "Quy định cụ thể các loại công trình (nhà ở, văn phòng, trường học, bệnh viện, nhà xưởng) bắt buộc lắp đặt báo cháy." },
+          { id: "B2", title: "Bảng 2 - Danh mục Chữa cháy", text: "Quy định cụ thể công trình bắt buộc trang bị hệ thống chữa cháy tự động Sprinkler hoặc khí." }
+        ]
+      },
+      {
+        id: "QC02",
+        code: "QCVN 02:2020/BCA",
+        title: "Trạm bơm nước chữa cháy - Yêu cầu thiết kế",
+        category: "Quy chuẩn",
+        summary: "Quy chuẩn kỹ thuật quốc gia về trạm bơm nước chữa cháy cho nhà và công trình.",
+        sections: [
+          "Yêu cầu chung về vị trí, bố trí trạm bơm",
+          "Tính toán lưu lượng, cột áp và nguồn điện cho bơm chữa cháy",
+          "Máy bơm chính và máy bơm dự phòng"
+        ],
+        clauses: [
+          { id: "2.1.1", title: "Điều 2.1.1 - Vị trí trạm bơm", text: "Trạm bơm phải được đặt trong nhà riêng biệt hoặc trong phòng riêng có bậc chịu lửa I hoặc II, ngăn cách với các phòng khác bằng tường ngăn cháy." },
+          { id: "2.2.1", title: "Điều 2.2.1 - Máy bơm dự phòng", text: "Số lượng máy bơm dự phòng phải đảm bảo thay thế máy bơm có công suất lớn nhất trong nhóm bơm làm việc." },
+          { id: "3.1.2", title: "Điều 3.1.2 - Nguồn điện cấp", text: "Trạm bơm chữa cháy phải được cấp điện từ 2 nguồn độc lập đảm bảo hoạt động liên tục khi xảy ra cháy." }
+        ]
+      },
+      {
+        id: "TC13456",
+        code: "TCVN 13456:2022",
+        title: "Phương tiện PCCC - Đèn chiếu sáng sự cố và chỉ dẫn thoát nạn",
+        category: "Tiêu chuẩn",
+        summary: "Yêu cầu kỹ thuật thiết kế, lắp đặt hệ thống đèn chiếu sáng sự cố và đèn Exit chỉ dẫn thoát nạn.",
+        sections: [
+          "Yêu cầu kỹ thuật về độ rọi, độ chói của đèn",
+          "Thời gian duy trì nguồn điện dự phòng khi mất điện",
+          "Vị trí lắp đặt trên đường thoát nạn"
+        ],
+        clauses: [
+          { id: "5.1", title: "Điều 5.1 - Độ chói đèn Exit", text: "Độ chói của đèn chỉ dẫn thoát nạn không được nhỏ hơn 2 cd/m2 trên bề mặt hướng dẫn." },
+          { id: "6.2", title: "Điều 6.2 - Thời gian hoạt động pin", text: "Thời gian hoạt động từ nguồn điện dự phòng của đèn không được ít hơn 2 giờ trong điều kiện sự cố." },
+          { id: "7.1", title: "Điều 7.1 - Vị trí lắp đặt", text: "Lắp đặt tại tất cả các cửa thoát nạn, lối đi, hành lang, ngã rẽ và các phòng kỹ thuật quan trọng." }
+        ]
+      },
+      {
+        id: "TC7336",
+        code: "TCVN 7336:2021",
+        title: "Hệ thống chữa cháy tự động bằng nước, nước bọt - Thiết kế và lắp đặt",
+        category: "Tiêu chuẩn",
+        summary: "Quy chuẩn và tiêu chuẩn thiết kế hệ thống chữa cháy Sprinkler tự động.",
+        sections: [
+          "Phân loại hệ thống Sprinkler (ướt, khô, hồng thủy)",
+          "Cường độ phun và lưu lượng nước tính toán",
+          "Bố trí đầu phun và đường ống"
+        ],
+        clauses: [
+          { id: "5.1", title: "Điều 5.1 - Cường độ phun nước", text: "Cường độ phun nước tối thiểu của hệ thống Sprinkler cho các nhóm nguy hiểm cháy từ 0.08 l/(s.m2)." },
+          { id: "6.3", title: "Điều 6.3 - Diện tích bảo vệ đầu phun", text: "Diện tích tối đa do một đầu phun Sprinkler bảo vệ không vượt quá 12 m2 tùy theo chiều cao trần." }
+        ]
+      },
+      {
+        id: "TC5687",
+        code: "TCVN 5687:2024",
+        title: "Thông gió, điều hòa không khí - Tiêu chuẩn thiết kế",
+        category: "Tiêu chuẩn",
+        summary: "Quy định thiết kế thông gió, hệ thống hút khói sự cố, tạo áp chống khói cho nhà cao tầng.",
+        sections: [
+          "Yêu cầu chung về thông gió sự cố",
+          "Hệ thống hút khói hành lang, tầng hầm",
+          "Hệ thống cấp khí bù và tăng áp buồng thang"
+        ],
+        clauses: [
+          { id: "9.1", title: "Điều 9.1 - Hút khói tầng hầm", text: "Tầng hầm có diện tích từ 200 m2 trở lên phải bố trí hệ thống hút khói sự cố cơ khí." },
+          { id: "10.2", title: "Điều 10.2 - Tăng áp buồng thang", text: "Buồng thang bộ không nhiễm khói loại N1, N2, N3 phải được cấp khí tạo áp suất dương từ 20 đến 50 Pa." }
+        ]
+      },
+      {
+        id: "QC03",
+        code: "QCVN 03:2023/BCA",
+        title: "Phương tiện phòng cháy và chữa cháy - Yêu cầu kỹ thuật chung",
+        category: "Quy chuẩn",
+        summary: "Quy chuẩn kỹ thuật quốc gia về phương tiện PCCC, bình chữa cháy xách tay, xe chữa cháy.",
+        sections: [
+          "Yêu cầu kỹ thuật đối với bình chữa cháy xách tay và xe đẩy",
+          "Yêu cầu về kiểm định phương tiện PCCC"
+        ],
+        clauses: [
+          { id: "2.1", title: "Điều 2.1 - Bình chữa cháy", text: "Bình chữa cháy xách tay phải đảm bảo chất lượng, có tem kiểm định và nạp đủ chất chữa cháy (Bột ABC hoặc khí CO2)." },
+          { id: "4.2", title: "Điều 4.2 - Kiểm định phương tiện", text: "Các phương tiện giao thông, thiết bị báo cháy, chữa cháy thuộc danh mục bắt buộc phải được cơ quan Công an PCCC kiểm định." }
+        ]
+      },
+      {
+        id: "TC7435",
+        code: "TCVN 7435-1:2004",
+        title: "PCCC - Bình chữa cháy xách tay và xe đẩy - Lựa chọn và bố trí",
+        category: "Tiêu chuẩn",
+        summary: "Hướng dẫn lựa chọn loại bình (bột, khí) và khoảng cách bố trí bình chữa cháy trong công trình.",
+        sections: [
+          "Lựa chọn loại bình chữa cháy theo chất cháy (A, B, C, D)",
+          "Khoảng cách di chuyển đến bình chữa cháy"
+        ],
+        clauses: [
+          { id: "4.1", title: "Điều 4.1 - Khoảng cách di chuyển", text: "Khoảng cách di chuyển lớn nhất từ bất kỳ điểm nào đến bình chữa cháy xách tay không được vượt quá 20m đối với nguy hiểm vừa." },
+          { id: "5.2", title: "Điều 5.2 - Bố trí bình", text: "Bình chữa cháy phải được đặt ở nơi dễ thấy, dễ lấy, thuận tiện cho việc thao tác sử dụng, không cản trở lối thoát nạn." }
+        ]
+      }
+    ];
+
+    let currentEvaluation = null;
+
+    // --- FORM SUBMIT EVALUATION ---
+    function evaluateProject(e) {
+      e.preventDefault();
+
+      const p = {
+        name: document.getElementById('pName').value,
+        type: document.getElementById('pType').value,
+        height: parseFloat(document.getElementById('pHeight').value),
+        area: parseFloat(document.getElementById('pArea').value),
+        floors: parseInt(document.getElementById('pFloors').value),
+        basements: parseInt(document.getElementById('pBasements').value)
+      };
+
+      const typeLabels = {
+        chung_cu: "Chung cư / Nhà ở",
+        van_phong: "Văn phòng / Trụ sở",
+        karaoke: "Karaoke / Bar / Vũ trường",
+        nha_xuong: "Nhà xưởng / Kho hàng",
+        truong_hoc: "Trường học / Giáo dục",
+        benh_vien: "Bệnh viện / Khách sạn",
+        garage: "Gara ô tô trong nhà",
+        thuong_mai: "Trung tâm thương mại / Chợ"
+      };
+
+      // Generate Auto Directives
+      const directives = generateDirectives(p);
+
+      // Header summary HTML
+      const headerEl = document.getElementById('projectSummaryHeader');
+      headerEl.innerHTML = `
+        <div class="font-bold text-teal-300 text-sm mb-1">${p.name}</div>
+        <div class="grid grid-cols-2 gap-1 text-[11px]">
+          <span>• Loại hình: <strong>${typeLabels[p.type] || p.type}</strong></span>
+          <span>• Chiều cao PCCC: <strong>${p.height} m</strong></span>
+          <span>• Quy mô: <strong>${p.floors} tầng nổi, ${p.basements} hầm</strong></span>
+          <span>• Diện tích sàn: <strong>${p.area} m²</strong> (Tổng: ${p.area * p.floors} m²)</span>
+        </div>
+      `;
+
+      // Render Directives List
+      const listEl = document.getElementById('directivesList');
+      listEl.innerHTML = '';
+
+      directives.forEach((d, idx) => {
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border space-y-1.5 transition-all ${
+          d.required
+            ? 'border-teal-500/30 bg-teal-950/20'
+            : 'border-slate-700/50 bg-slate-900/40 opacity-80'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-bold text-xs text-slate-100 flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full ${d.required ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40' : 'bg-slate-700 text-slate-400'} flex items-center justify-center text-[10px]">${idx + 1}</span>
+              ${d.name}
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+              d.required
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'bg-slate-800 text-slate-400 border border-slate-700'
+            }">${d.status}</span>
+          </div>
+
+          <p class="text-xs text-slate-300 leading-relaxed pl-5">${d.detail}</p>
+
+          <div class="pt-1 mt-1 border-t border-white/5 pl-5 flex items-start gap-1 text-[10px] text-teal-400/90 italic">
+            <i data-lucide="scale" class="w-3 h-3 text-teal-400 shrink-0 mt-0.5"></i>
+            <span>${d.legalNote}</span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.getElementById('resultBox').classList.remove('hidden');
+      lucide.createIcons();
+
+      currentEvaluation = { project: p, directives, date: new Date().toISOString() };
+      localStorage.setItem('last_pccc_project_auto', JSON.stringify(currentEvaluation));
+    }
+
+    // --- SEARCH FUNCTIONALITY ---
+    function doSearch() {
+      const rawKw = document.getElementById('searchKw').value;
+      const kw = removeVietnameseTones(rawKw.trim());
+      const container = document.getElementById('searchResults');
+      const clearBtn = document.getElementById('btnClearSearch');
+      const countEl = document.getElementById('searchCount');
+
+      clearBtn.classList.toggle('hidden', rawKw.length === 0);
+      container.innerHTML = '';
+
+      const filtered = searchDB.filter(item => {
+        if (!kw) return true; // Show all if empty
+        const code = removeVietnameseTones(item.code);
+        const title = removeVietnameseTones(item.title);
+        const summary = removeVietnameseTones(item.summary);
+        const category = removeVietnameseTones(item.category);
+        const sec = removeVietnameseTones((item.sections || []).join(' '));
+
+        return code.includes(kw) || title.includes(kw) || summary.includes(kw) || category.includes(kw) || sec.includes(kw);
+      });
+
+      countEl.innerText = kw
+        ? `Tìm thấy ${filtered.length} kết quả phù hợp với "${rawKw}"`
+        : `Đang hiển thị toàn bộ ${filtered.length} Quy chuẩn / Tiêu chuẩn`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
+            <i data-lucide="search-x" class="w-8 h-8 text-slate-500 mx-auto"></i>
+            <p class="text-xs text-slate-400">Không tìm thấy quy chuẩn nào khớp với từ khóa <strong>"${rawKw}"</strong></p>
+            <p class="text-[10px] text-slate-500">Thử tìm các từ khóa như: QCVN 06, TCVN 3890, Báo cháy, Thang bộ, Bơm...</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      filtered.forEach(s => {
+        const card = document.createElement('div');
+        card.className = "glass-card p-3.5 rounded-2xl space-y-2 border border-white/10 hover:border-teal-500/40 transition-all cursor-pointer";
+        card.onclick = () => enterDocView(s);
+
+        // Filter sections/clauses based on the current keyword (if provided)
+        let matchingDetails = [];
+        if (kw) {
+          if (s.sections) {
+            matchingDetails = s.sections.filter(sec => removeVietnameseTones(sec).includes(kw));
+          }
+          if (s.clauses) {
+            const matchingClauses = s.clauses.filter(c =>
+              removeVietnameseTones(c.title).includes(kw) ||
+              removeVietnameseTones(c.text).includes(kw)
+            );
+            matchingDetails = [...matchingDetails, ...matchingClauses.map(c => c.title)];
+          }
+        } else {
+          matchingDetails = (s.sections || []).slice(0, 3);
+        }
+
+        const detailsHtml = matchingDetails.map(detail =>
+          `<li class="text-[11px] text-slate-300 flex items-start gap-1"><span class="text-teal-400 font-bold">•</span> ${detail}</li>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 border-b border-white/5 pb-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[9px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30 mb-1">${s.category}</span>
+              <h4 class="font-bold text-xs text-slate-100 flex items-center gap-1.5">
+                <i data-lucide="book-marked" class="w-4 h-4 text-teal-400 shrink-0"></i>
+                ${s.code}
+              </h4>
+            </div>
+          </div>
+
+          <p class="text-xs font-semibold text-slate-200">${s.title}</p>
+          <p class="text-xs text-slate-400 leading-relaxed">${s.summary}</p>
+
+          ${matchingDetails.length > 0 ? `
+            <div class="pt-2 border-t border-white/5 space-y-1">
+              <span class="text-[10px] font-bold text-teal-400 uppercase tracking-wider">${kw ? 'Nội dung chứa từ khóa:' : 'Căn cứ & Mục quan trọng:'}</span>
+              <ul class="space-y-0.5">
+                ${detailsHtml}
+              </ul>
+            </div>
+          ` : ''}
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchKw').value = '';
+      doSearch();
+    }
+
+    function exportJSON() {
+      if (!currentEvaluation) return;
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(currentEvaluation, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `ChiThiPCCC_${currentEvaluation.project.name.replace(/\s+/g, '_')}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    // Auto load last project specs on start
+    window.addEventListener('load', () => {
+      const saved = localStorage.getItem('last_pccc_project_auto');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          if (data.project) {
+            document.getElementById('pName').value = data.project.name || '';
+            document.getElementById('pType').value = data.project.type || 'van_phong';
+            document.getElementById('pHeight').value = data.project.height || 18;
+            document.getElementById('pArea').value = data.project.area || 350;
+            document.getElementById('pFloors').value = data.project.floors || 6;
+            document.getElementById('pBasements').value = data.project.basements || 1;
+          }
+        } catch(e) {}
+      }
+    });
+  </script>
+</body>
+</html>
