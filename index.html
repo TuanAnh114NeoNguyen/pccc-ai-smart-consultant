@@ -237,97 +237,6 @@
     </main>
 
     <script>
-    // --- 2-LAYER SEARCH: Document View Navigation ---
-
-    function enterDocView(doc) {
-      selectedDoc = doc;
-      document.getElementById('searchGlobalView').classList.add('hidden');
-      document.getElementById('searchDocView').classList.remove('hidden');
-
-      // Update document title and info
-      document.getElementById('docTitle').textContent = `${doc.code}: ${doc.title}`;
-
-      // Render inner search results initially (empty - user types to search)
-      const innerContainer = document.getElementById('innerSearchResults');
-      innerContainer.innerHTML = `
-        <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
-          <i data-lucide="filter" class="w-8 h-8 text-slate-500 mx-auto"></i>
-          <p class="text-xs text-slate-400">Nhập từ khóa để tìm các điều khoản chứa từ này bên trong ${doc.code}</p>
-        </div>
-      `;
-      lucide.createIcons();
-    }
-
-    function exitDocView() {
-      selectedDoc = null;
-      document.getElementById('searchDocView').classList.add('hidden');
-      document.getElementById('searchGlobalView').classList.remove('hidden');
-      document.getElementById('searchKw').value = '';
-      doSearch();
-    }
-
-    function doInnerSearch() {
-      if (!selectedDoc) return;
-
-      const rawKw = document.getElementById('innerSearchKw').value;
-      const kw = removeVietnameseTones(rawKw.trim());
-      const container = document.getElementById('innerSearchResults');
-
-      container.innerHTML = '';
-
-      if (!kw) {
-        container.innerHTML = `
-          <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
-            <i data-lucide="filter" class="w-8 h-8 text-slate-500 mx-auto"></i>
-            <p class="text-xs text-slate-400">Nhập từ khóa để tìm các điều khoản chứa từ này bên trong ${selectedDoc.code}</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      const matchingClauses = selectedDoc.clauses.filter(clause => {
-        const text = removeVietnameseTones(clause.text || '');
-        const title = removeVietnameseTones(clause.title || '');
-        return text.includes(kw) || title.includes(kw);
-      });
-
-      if (matchingClauses.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-8 space-y-2 glass-card rounded-2xl p-4">
-            <i data-lucide="search-x" class="w-8 h-8 text-slate-500 mx-auto"></i>
-            <p class="text-xs text-slate-400">Không tìm thấy điều khoản nào chứa từ khóa <strong>"${rawKw}"</strong></p>
-            <p class="text-[10px] text-slate-500">Trong tài liệu ${selectedDoc.code}</p>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      matchingClauses.forEach(clause => {
-        const card = document.createElement('div');
-        card.className = "glass-card p-3.5 rounded-2xl space-y-1 border border-white/10 hover:border-teal-500/40 transition-all";
-
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h5 class="font-bold text-xs text-slate-100">
-                <i data-lucide="file-text" class="w-3 h-3 text-teal-400 shrink-0 mt-0.5"></i>
-                ${clause.id}: ${clause.title || clause.id}
-              </h5>
-              <p class="text-[10px] text-slate-300 leading-relaxed">${clause.text}</p>
-            </div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      lucide.createIcons();
-    }
-    </script>
-  </div>
-
-  <script>
     // Initialize Lucide Icons
     lucide.createIcons();
 
@@ -458,7 +367,7 @@
       // 7. Đèn Exit & Chiếu sáng sự cố
       directives.push({
         name: "Đèn chỉ dẫn lối thoát nạn (Exit) & Đèn chiếu sáng sự cố",
-        status: "BẮT BUỘC TRANG BỊ TOÀN BỘ",
+        status: "BẮT BUỘC TRANG BỆI TOÀN BỆI",
         required: true,
         detail: "Bố trí đèn Exit tại tất cả các cửa ra vào cầu thang thoát nạn, hành lang, ngã rẽ và đèn chiếu sáng sự cố tại các lối đi thoát nạn, phòng máy kỹ thuật.",
         legalNote: "Căn cứ TCVN 13456:2022 (PCCC - Đèn chiếu sáng sự cố & chỉ dẫn thoát nạn) & TCVN 3890:2023 - Bảng 4."
@@ -495,7 +404,9 @@
           { id: "3.2.3", title: "Điều 3.2.3 - Số lượng lối thoát nạn", text: "Số lượng lối thoát nạn từ một tầng không được ít hơn 2, ngoại trừ các trường hợp quy định cụ thể tại mục 3.2.6." },
           { id: "3.4.1", title: "Điều 3.4.1 - Thang bộ thoát nạn", text: "Thang bộ thoát nạn phải được đặt trong buồng thang bộ (Loại L1, L2, N1, N2, N3) đảm bảo ngăn lửa và khói." },
           { id: "D1", title: "Phụ lục D.1 - Bảo vệ chống khói", text: "Việc đẩy khói cưỡng bức (Hút khói) từ hành lang hoặc khoang đệm phải được thực hiện bằng hệ thống quạt cơ khí." },
-          { id: "H1", title: "Phụ lục H - Bậc chịu lửa", text: "Bậc chịu lửa của nhà được xác định bằng giới hạn chịu lửa của các bộ phận cấu kiện xây dựng chính (từ bậc I đến bậc V)." }
+          { id: "H1", title: "Phụ lục H - Bậc chịu lửa", text: "Bậc chịu lửa của nhà được xác định bằng giới hạn chịu lửa của các bộ phận cấu kiện xây dựng chính (từ bậc I đến bậc V)." },
+          { id: "3.2.5", title: "Điều 3.2.5 - Lối thoát cho người khuyết tật", text: "Công trình có tầng ≥ 10 phải bố trí lối thoát riêng cho người khuyết tật hoặc khu vực chờ an toàn." },
+          { id: "H2", title: "Phụ lục H - Yêu cầu supplementary", text: "Nhà cao tầng (≥ 28 m) có yêu cầu bậc chịu lửa tăng lên và bố trí hệ thống chống khói cưỡng bức toàn hệ." }
         ]
       },
       {
@@ -507,7 +418,7 @@
         sections: [
           "Trang bị hệ thống báo cháy tự động (Bảng 1)",
           "Trang bị hệ thống chữa cháy tự động (Bảng 2)",
-          "Trang bị hệ thống họng nước chữa cháy trong nhà (Bảng 3)",
+          "Trang bị hệống họng nước chữa cháy trong nhà (Bảng 3)",
           "Trang bị phương tiện chiếu sáng sự cố và chỉ dẫn thoát nạn (Bảng 4)"
         ],
         clauses: [
@@ -515,7 +426,8 @@
           { id: "6.1.1", title: "Điều 6.1.1 - Chữa cháy tự động", text: "Công trình có chiều cao hoặc diện tích lớn phải trang bị hệ thống chữa cháy tự động (Sprinkler, khí, bọt...) theo Bảng 2." },
           { id: "9.1", title: "Điều 9.1 - Đèn Exit & Sự cố", text: "Đèn chỉ dẫn thoát nạn và đèn chiếu sáng sự cố phải được trang bị trên đường thoát nạn, tại các cửa thoát nạn." },
           { id: "B1", title: "Bảng 1 - Danh mục Báo cháy", text: "Quy định cụ thể các loại công trình (nhà ở, văn phòng, trường học, bệnh viện, nhà xưởng) bắt buộc lắp đặt báo cháy." },
-          { id: "B2", title: "Bảng 2 - Danh mục Chữa cháy", text: "Quy định cụ thể công trình bắt buộc trang bị hệ thống chữa cháy tự động Sprinkler hoặc khí." }
+          { id: "B2", title: "Bảng 2 - Danh mục Chữa cháy", text: "Quy định cụ thể công trình bắt buộc trang bị hệ thống chữa cháy tự động Sprinkler hoặc khí." },
+          { id: "B3", title: "Bảng 3 - Danh mục Họng nước", text: "Quy định cụp công trình bắt buộc trang bị hệống họng nước chữa cháy trong nhà theo diện tích và tầng." }
         ]
       },
       {
@@ -532,7 +444,8 @@
         clauses: [
           { id: "2.1.1", title: "Điều 2.1.1 - Vị trí trạm bơm", text: "Trạm bơm phải được đặt trong nhà riêng biệt hoặc trong phòng riêng có bậc chịu lửa I hoặc II, ngăn cách với các phòng khác bằng tường ngăn cháy." },
           { id: "2.2.1", title: "Điều 2.2.1 - Máy bơm dự phòng", text: "Số lượng máy bơm dự phòng phải đảm bảo thay thế máy bơm có công suất lớn nhất trong nhóm bơm làm việc." },
-          { id: "3.1.2", title: "Điều 3.1.2 - Nguồn điện cấp", text: "Trạm bơm chữa cháy phải được cấp điện từ 2 nguồn độc lập đảm bảo hoạt động liên tục khi xảy ra cháy." }
+          { id: "3.1.2", title: "Điều 3.1.2 - Nguồn điện cấp", text: "Trạm bơm chữa cháy phải được cấp điện từ 2 nguồn độc lập đảm bảo hoạt động liên tục khi xảy ra cháy." },
+          { id: "3.2.1", title: "Điều 3.2.1 - Cột áp thiết kế", text: "Cột áp thiết kế phải đảm bảo áp suất tối thiểu 7 bar tại điểm phun nước furthest trong hệ thống sprinkler." }
         ]
       },
       {
@@ -549,7 +462,24 @@
         clauses: [
           { id: "5.1", title: "Điều 5.1 - Độ chói đèn Exit", text: "Độ chói của đèn chỉ dẫn thoát nạn không được nhỏ hơn 2 cd/m2 trên bề mặt hướng dẫn." },
           { id: "6.2", title: "Điều 6.2 - Thời gian hoạt động pin", text: "Thời gian hoạt động từ nguồn điện dự phòng của đèn không được ít hơn 2 giờ trong điều kiện sự cố." },
-          { id: "7.1", title: "Điều 7.1 - Vị trí lắp đặt", text: "Lắp đặt tại tất cả các cửa thoát nạn, lối đi, hành lang, ngã rẽ và các phòng kỹ thuật quan trọng." }
+          { id: "7.1", title: "Điều 7.1 - Vị trí lắp đặt", text: "Lắp đặt tại tất cả các cửa thoát nạn, lối đi, hành lang, ngã rẽ và các phòng kỹ thuật quan trọng." },
+          { id: "5.2", title: "Điều 5.2 - Kiểm tra định kỳ", text: "Hệ thống đèn Exit phải được kiểm tra định kỳ 6 tháng/lần và ghi nhận kết quả trong sổ sách vận hành." }
+        ]
+      },
+      {
+        id: "QC03",
+        code: "QCVN 03:2023/BCA",
+        title: "Phương tiện PCCC - Yêu cầu kỹ thuật chung",
+        category: "Quy chuẩn",
+        summary: "Quy chuẩn kỹ thuật quốc gia về phương tiện PCCC, bình chữa cháy xách tay, xe chữa cháy.",
+        sections: [
+          "Yêu cầu kỹ thuật đối với bình chữa cháy xách tay và xe đẩy",
+          "Yêu cầu về kiểm định phương tiện PCCC"
+        ],
+        clauses: [
+          { id: "2.1", title: "Điều 2.1 - Bình chữa cháy", text: "Bình chữa cháy xách tay phải đảm bảo chất lượng, có tem kiểm định và nạp đủ chất chữa cháy (Bột ABC hoặc khí CO2)." },
+          { id: "4.2", title: "Điều 4.2 - Kiểm định phương tiện", text: "Các phương tiện giao thông, thiết bị báo cháy, chữa cháy thuộc danh mục bắt buộc phải được cơ quan Công an PCCC kiểm định." },
+          { id: "4.3", title: "Điều 4.3 - Chu kỳ kiểm định", text: "Thời gian kiểm định định kỳ bình chữa cháy xách tay là 02 năm/lần đối với bình bột ABC." }
         ]
       },
       {
@@ -565,7 +495,8 @@
         ],
         clauses: [
           { id: "5.1", title: "Điều 5.1 - Cường độ phun nước", text: "Cường độ phun nước tối thiểu của hệ thống Sprinkler cho các nhóm nguy hiểm cháy từ 0.08 l/(s.m2)." },
-          { id: "6.3", title: "Điều 6.3 - Diện tích bảo vệ đầu phun", text: "Diện tích tối đa do một đầu phun Sprinkler bảo vệ không vượt quá 12 m2 tùy theo chiều cao trần." }
+          { id: "6.3", title: "Điều 6.3 - Diện tích bảo vệ đầu phun", text: "Diện tích tối đa do một đầu phun Sprinkler bảo vệ không vượt quá 12 m2 tùy theo chiều cao trần." },
+          { id: "A.1", title: "Phụ lục A - Loại hệ thống", text: "Hệ thống sprinkler ướt phù hợp cho các nhà không nhiễm đông, hệ thống khô phù hợp cho nhà có nguy cơ đông đọng." }
         ]
       },
       {
@@ -580,23 +511,9 @@
           "Hệ thống cấp khí bù và tăng áp buồng thang"
         ],
         clauses: [
-          { id: "9.1", title: "Điều 9.1 - Hút khói tầng hầm", text: "Tầng hầm có diện tích từ 200 m2 trở lên phải bố trí hệ thống hút khói sự cố cơ khí." },
-          { id: "10.2", title: "Điều 10.2 - Tăng áp buồng thang", text: "Buồng thang bộ không nhiễm khói loại N1, N2, N3 phải được cấp khí tạo áp suất dương từ 20 đến 50 Pa." }
-        ]
-      },
-      {
-        id: "QC03",
-        code: "QCVN 03:2023/BCA",
-        title: "Phương tiện phòng cháy và chữa cháy - Yêu cầu kỹ thuật chung",
-        category: "Quy chuẩn",
-        summary: "Quy chuẩn kỹ thuật quốc gia về phương tiện PCCC, bình chữa cháy xách tay, xe chữa cháy.",
-        sections: [
-          "Yêu cầu kỹ thuật đối với bình chữa cháy xách tay và xe đẩy",
-          "Yêu cầu về kiểm định phương tiện PCCC"
-        ],
-        clauses: [
-          { id: "2.1", title: "Điều 2.1 - Bình chữa cháy", text: "Bình chữa cháy xách tay phải đảm bảo chất lượng, có tem kiểm định và nạp đủ chất chữa cháy (Bột ABC hoặc khí CO2)." },
-          { id: "4.2", title: "Điều 4.2 - Kiểm định phương tiện", text: "Các phương tiện giao thông, thiết bị báo cháy, chữa cháy thuộc danh mục bắt buộc phải được cơ quan Công an PCCC kiểm định." }
+          { id: "9.1", title: "Điều 9.1 - Hút khói tầng hầm", text: "Tầng hầm có diện tích từ 200 m2 trở lên phải bố trí hệ thống hút khói cơ khí." },
+          { id: "10.2", title: "Điều 10.2 - Tăng áp buồng thang", text: "Buồng thang bộ không nhiễm khói loại N1, N2, N3 phải được cấp khí tạo áp suất dương từ 20 đến 50 Pa." },
+          { id: "11.3", title: "Điều 11.3 - Hệ thống cấp khí an toàn", text: "Cấp khí an toàn cho bếp công nghiệp phải có lưu lượng đảm bảo không khí trong bếp không chứa nhiều hơn 0.5% CO2." }
         ]
       },
       {
@@ -611,7 +528,42 @@
         ],
         clauses: [
           { id: "4.1", title: "Điều 4.1 - Khoảng cách di chuyển", text: "Khoảng cách di chuyển lớn nhất từ bất kỳ điểm nào đến bình chữa cháy xách tay không được vượt quá 20m đối với nguy hiểm vừa." },
-          { id: "5.2", title: "Điều 5.2 - Bố trí bình", text: "Bình chữa cháy phải được đặt ở nơi dễ thấy, dễ lấy, thuận tiện cho việc thao tác sử dụng, không cản trở lối thoát nạn." }
+          { id: "5.2", title: "Điều 5.2 - Bố trí bình", text: "Bình chữa cháy phải được đặt ở nơi dễ thấy, dễ lấy, thuận tiện cho việc thao tác sử dụng, không cản trở lối thoát nạn." },
+          { id: "6.1", title: "Điều 6.1 - Kiểm định định kỳ", text: "Bình chữa cháy phải được kiểm định chức năng mỗi 12 tháng/lần bởi cơ quan được ủy quyền." }
+        ]
+      },
+      {
+        id: "TCVN7328",
+        code: "TCVN 7328:2019",
+        title: "Phương tiện chữa cháy - Bình chữa cháy cầm tay",
+        category: "Tiêu chuẩn",
+        summary: "Quy định chi tiết về bình chữa cháy cầm tay, khả năng sử dụng và hiệu quả chữa cháy.",
+        sections: [
+          "Yêu cầu kỹ thuật chung đối với bình chữa cháy",
+          "Loại và màu sắc ký hiệu bình chữa cháy",
+          "Kiểm tra và bảo dưỡng bình chữa cháy"
+        ],
+        clauses: [
+          { id: "2.1", title: "Điều 2.1 - Loại bình chữa cháy", text: "Bình chữa cháy phải được chọn loại phù hợp với thể loại cháy có thể gặp phải (A: chất liệu organization, B: chất lỏng dễ bay biến, C: gas, D: kim loại cháy)." },
+          { id: "3.1", title: "Điều 3.1 - Màu sắc ký hiệu", text: "Bình chữa cháy xách tay có màu sắc ký hiệu theo TCVN: đỏ cho bình bột, xanh dương cho bình khí CO2, vàng cho bình nước." },
+          { id: "4.1", title: "Điều 4.1 - Kiểm tra định kỳ", text: "Bình chữa cháy phải được kiểm tra trạng thái mỗi 06 tháng/lần và kiểm tra định kỳ chức năng mỗi 12 tháng/lần." }
+        ]
+      },
+      {
+        id: "QCVN05",
+        code: "QCVN 05:2015/BXD",
+        title: "Yêu cầu an toàn cháy cho các công trình đặc biệt",
+        category: "Quy chuẩn",
+        summary: "Quy định an toàn cháy dành cho các công trình có nguy cơ cháy cao hoặc yêu cầu đặc biệt.",
+        sections: [
+          "Yêu cầu cho nhà xưởng công nghiệp",
+          "Yêu cầu cho khu trạm nhiên liệu",
+          "Yêu cầu cho nhà ga và sân bay"
+        ],
+        clauses: [
+          { id: "1.1", title: "Điều 1.1 - Nhà xưởng công nghiệp", text: "Nhà xưởng có diện tích ≥ 500 m² phải trang bị hệ thống báo cháy tự động và hệ thống chữa cháy tự động phù hợp với thể loại nguy hiểm." },
+          { id: "2.1", title: "Điều 2.1 - Khu trạm nhiên liệu", text: "Khu trạm nhiên liệu phải bố trí hệ thống chống cháy dội, hệ thống hút khói cưỡng bức và hệ thống báo cháy tự động." },
+          { id: "3.1", title: "Điều 3.1 - Nhà ga/Sân bay", text: "Nhà ga và sân bay phải trang bị hệ thống chữa cháy gas (CO2), hệ thống hút khói sự cố và hệ thống đèn chiếu sáng sự cố dự phòng." }
         ]
       }
     ];
@@ -825,6 +777,6 @@
         } catch(e) {}
       }
     });
-  </script>
+    </script>
 </body>
 </html>
